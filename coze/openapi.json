@@ -1,0 +1,183 @@
+{
+  "openapi": "3.0.2",
+  "info": {
+    "title": "短视频解析获取 API",
+    "description": "粘贴短视频链接，解析原视频直链并下载。导入 Coze 前请把 servers.url 改成你的服务地址（必须是 HTTPS 公网地址）。",
+    "version": "1.0.0"
+  },
+  "servers": [
+    { "url": "https://your-domain.example.com" }
+  ],
+  "paths": {
+    "/api/v1/parse": {
+      "post": {
+        "operationId": "parseVideo",
+        "summary": "解析视频链接，返回直链和元信息",
+        "description": "输入视频链接或分享口令，输出视频直链、标题、作者、封面、时长。若 need_merge 为 true，需要把 video_url 与 audio_url 合并后才是完整视频；推荐直接使用 /api/v1/download。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ParseRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "解析结果",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ParseResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/download": {
+      "post": {
+        "operationId": "downloadVideo",
+        "summary": "解析并下载视频，返回可访问的文件地址",
+        "description": "输入视频链接或分享口令，服务端下载视频后返回 access_url。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/DownloadRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "下载结果",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/DownloadResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/parse_and_download": {
+      "post": {
+        "operationId": "parseAndDownload",
+        "summary": "一步完成解析和下载",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ParseAndDownloadRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "解析与下载结果",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ParseAndDownloadResponse" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ParseRequest": {
+        "type": "object",
+        "required": ["url"],
+        "properties": {
+          "url": { "type": "string", "description": "视频链接或分享口令文本" },
+          "with_download": { "type": "boolean", "description": "是否同时下载", "default": false },
+          "filename": { "type": "string", "description": "自定义文件名，不含扩展名", "nullable": true }
+        }
+      },
+      "DownloadRequest": {
+        "type": "object",
+        "required": ["url"],
+        "properties": {
+          "url": { "type": "string", "description": "视频链接或分享口令文本" },
+          "filename": { "type": "string", "description": "自定义文件名，不含扩展名", "nullable": true }
+        }
+      },
+      "ParseAndDownloadRequest": {
+        "type": "object",
+        "required": ["url", "with_download"],
+        "properties": {
+          "url": { "type": "string", "description": "视频链接或分享口令文本" },
+          "with_download": { "type": "boolean", "description": "是否下载到本地" },
+          "filename": { "type": "string", "description": "自定义文件名", "nullable": true }
+        }
+      },
+      "VideoInfo": {
+        "type": "object",
+        "properties": {
+          "platform": { "type": "string", "description": "平台标识" },
+          "video_url": { "type": "string", "description": "视频直链" },
+          "audio_url": { "type": "string", "description": "音频直链，仅分离流时有值" },
+          "need_merge": { "type": "boolean", "description": "是否需要合并音视频" },
+          "title": { "type": "string" },
+          "author": { "type": "string" },
+          "cover_url": { "type": "string" },
+          "duration": { "type": "number", "format": "float" },
+          "size": { "type": "integer", "format": "int64" },
+          "raw_url": { "type": "string" }
+        }
+      },
+      "DownloadResult": {
+        "type": "object",
+        "properties": {
+          "video": { "$ref": "#/components/schemas/VideoInfo" },
+          "file_path": { "type": "string" },
+          "file_name": { "type": "string" },
+          "access_url": { "type": "string", "description": "可通过 HTTP 访问文件的地址" },
+          "bytes_written": { "type": "integer", "format": "int64" },
+          "warning": { "type": "string" }
+        }
+      },
+      "ParseResponse": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "integer", "description": "0 表示成功", "default": 0 },
+          "message": { "type": "string" },
+          "data": {
+            "allOf": [{ "$ref": "#/components/schemas/VideoInfo" }],
+            "nullable": true
+          }
+        }
+      },
+      "DownloadResponse": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "integer", "description": "0 表示成功" },
+          "message": { "type": "string" },
+          "data": {
+            "allOf": [{ "$ref": "#/components/schemas/DownloadResult" }],
+            "nullable": true
+          }
+        }
+      },
+      "ParseAndDownloadResponse": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "integer", "description": "0 表示成功" },
+          "message": { "type": "string" },
+          "data": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "video": { "$ref": "#/components/schemas/VideoInfo" },
+              "download": {
+                "allOf": [{ "$ref": "#/components/schemas/DownloadResult" }],
+                "nullable": true
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

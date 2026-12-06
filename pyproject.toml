@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "video-extractor-mcp"
+version = "1.1.0"
+description = "Short-video parser and downloader for AI Agents (MCP Server, CLI, Agent Skill, FastAPI)."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [
+    { name = "niannianmao" }
+]
+keywords = [
+    "mcp",
+    "video-extractor",
+    "ai-agent",
+    "douyin",
+    "tiktok",
+    "bilibili",
+    "xiaohongshu",
+    "kuaishou",
+    "yt-dlp",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+dependencies = [
+    "fastapi>=0.110.0",
+    "uvicorn[standard]>=0.27.0",
+    "pydantic>=2.6.0",
+    "pydantic-settings>=2.2.0",
+    "httpx>=0.27.0",
+    "yt-dlp>=2024.3.1",
+    "mcp>=1.2.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/niannianmao/video-extractor-mcp"
+Repository = "https://github.com/niannianmao/video-extractor-mcp"
+Issues = "https://github.com/niannianmao/video-extractor-mcp/issues"
+
+[project.scripts]
+video-extract = "app.cli:main"
+video-extract-mcp = "app.mcp_server:main"
+video-extract-server = "app.main:run_server"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.setuptools.package-data]
+"app.web" = ["*.html"]

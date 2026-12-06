@@ -1,0 +1,36 @@
+services:
+  # FastAPI HTTP 服务 + WebUI（适合 Coze / Dify / n8n / 浏览器）
+  api:
+    build: .
+    container_name: video-extractor-api
+    ports:
+      - "${PORT:-8000}:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8000
+      DOWNLOAD_DIR: /app/downloads
+    volumes:
+      - ./downloads:/app/downloads
+      - ./cookies:/app/cookies:ro
+    restart: unless-stopped
+
+  # 远程 MCP Server（Streamable HTTP 模式，按需启动：docker compose --profile mcp up -d）
+  mcp:
+    build: .
+    container_name: video-extractor-mcp
+    profiles: ["mcp"]
+    command: ["video-extract-mcp", "--transport", "streamable-http", "--host", "0.0.0.0", "--port", "8001"]
+    ports:
+      - "8001:8001"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DOWNLOAD_DIR: /app/downloads
+    volumes:
+      - ./downloads:/app/downloads
+      - ./cookies:/app/cookies:ro
+    restart: unless-stopped
